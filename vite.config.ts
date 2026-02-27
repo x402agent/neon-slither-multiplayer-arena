@@ -15,7 +15,7 @@ export default defineConfig(({mode}) => {
     define: {
       'process.env.XAI_API_KEY': JSON.stringify(env.XAI_API_KEY),
       'process.env.GROK_MODEL': JSON.stringify(env.GROK_MODEL),
-      'process.env.SOCKET_SERVER_URL': JSON.stringify(env.SOCKET_SERVER_URL || ''),
+      'process.env.SOCKET_SERVER_URL': JSON.stringify(env.SOCKET_SERVER_URL || process.env.SOCKET_SERVER_URL || ''),
     },
     resolve: {
       alias: {

@@ -1,0 +1,8 @@
+{
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "env": {
+    "SOCKET_SERVER_URL": "https://neon-slither-production.up.railway.app"
+  }
+}
