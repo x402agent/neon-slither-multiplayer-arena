@@ -27,11 +27,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
   connect: () => {
     if (get().socket) return;
     
-    const serverUrl = process.env.SOCKET_SERVER_URL || window.location.origin;
-    const socket = io(serverUrl);
+    const serverUrl = process.env.SOCKET_SERVER_URL || '';
+    const socket = serverUrl
+      ? io(serverUrl, { transports: ['websocket', 'polling'], withCredentials: false })
+      : io();
 
     socket.on('connect', () => {
-      console.log('Connected to server');
+      console.log('Connected to server:', socket.id);
+    });
+
+    socket.on('connect_error', (err) => {
+      console.error('Socket connection error:', err.message);
     });
 
     socket.on('init', (id: string) => {
