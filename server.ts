@@ -384,10 +384,15 @@ function handleSSHInput(p: SSHPlayer, data: Buffer): string | undefined {
     return 'quit';
   }
 
-  if (!p.gameState || !p.playerId) return;
-  const serverPlayer = p.gameState.players[p.playerId];
-
+  // Allow joining before playerId is set (space triggers join → init → playerId)
   if (key === ' ' || key === '\r' || key === '\n') {
+    if (!p.playerId || !p.gameState) {
+      p.socket.emit('join');
+      p.joined = false;
+      p.isDead = false;
+      return;
+    }
+    const serverPlayer = p.gameState.players[p.playerId];
     if (!serverPlayer || serverPlayer.state === 'dead' || !p.joined) {
       p.socket.emit('join');
       p.joined = false;
@@ -396,6 +401,7 @@ function handleSSHInput(p: SSHPlayer, data: Buffer): string | undefined {
     }
   }
 
+  if (!p.gameState || !p.playerId) return;
   if (!p.joined) return;
 
   const delta = 1 / 15;
