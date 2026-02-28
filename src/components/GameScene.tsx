@@ -22,30 +22,30 @@ function Snake({ playerId, color, isLocal }: { playerId: string, color: string, 
     if (!bodyRef.current || !headRef.current) return;
     const gs = globalGameState.current;
     if (!gs) return;
-    
+
     const player = gs.players[playerId];
     if (!player || player.segments.length === 0) {
       bodyRef.current.count = 0;
       headRef.current.visible = false;
       return;
     }
-    
+
     headRef.current.visible = true;
     const count = player.segments.length;
     bodyRef.current.count = Math.max(0, count - 1);
-    
+
     while (currentPositions.current.length < count) {
       const idx = currentPositions.current.length;
-      currentPositions.current.push({ 
-        x: player.segments[idx]?.x || 0, 
-        y: player.segments[idx]?.y || 0 
+      currentPositions.current.push({
+        x: player.segments[idx]?.x || 0,
+        y: player.segments[idx]?.y || 0
       });
     }
 
     for (let i = 0; i < count; i++) {
       let targetX = player.segments[i].x;
       let targetY = player.segments[i].y;
-      
+
       const curr = currentPositions.current[i];
       if (isLocal) {
         curr.x = targetX;
@@ -61,7 +61,7 @@ function Snake({ playerId, color, isLocal }: { playerId: string, color: string, 
           curr.y += (targetY - curr.y) * lerpFactor * delta;
         }
       }
-      
+
       if (i === 0) {
         headRef.current.position.set(curr.x, curr.y, 0.5);
       } else {
@@ -179,7 +179,6 @@ export function GameScene() {
     currentAngle: number;
     isBoosting: boolean;
     lastSendTime: number;
-    distanceAccumulator: number;
   }>({
     active: false,
     segments: [],
@@ -187,7 +186,6 @@ export function GameScene() {
     currentAngle: 0,
     isBoosting: false,
     lastSendTime: 0,
-    distanceAccumulator: 0,
   });
 
   useEffect(() => {
@@ -221,66 +219,50 @@ export function GameScene() {
   useFrame((state, delta) => {
     const gs = globalGameState.current;
     if (!gs || !playerId) return;
-    
+
     const serverPlayer = gs.players[playerId];
     if (serverPlayer && serverPlayer.state === 'alive') {
-      
-      // Initialize from server if not active
+
       if (!localPlayerRef.current.active && serverPlayer.segments.length > 0) {
         localPlayerRef.current.active = true;
         localPlayerRef.current.segments = [...serverPlayer.segments];
         localPlayerRef.current.score = serverPlayer.score;
         localPlayerRef.current.currentAngle = serverPlayer.currentAngle;
-        localPlayerRef.current.distanceAccumulator = 0;
       }
 
       if (!localPlayerRef.current.active) return;
 
-      // Local movement logic
       if (inputs.current.left) localPlayerRef.current.currentAngle += TURN_SPEED * delta;
       if (inputs.current.right) localPlayerRef.current.currentAngle -= TURN_SPEED * delta;
-      
+
       localPlayerRef.current.isBoosting = inputs.current.boost && localPlayerRef.current.score > 10;
       const speed = localPlayerRef.current.isBoosting ? BOOST_SPEED : BASE_SPEED;
-      
-      const moveDist = speed * delta;
-      localPlayerRef.current.distanceAccumulator += moveDist;
 
       const head = { ...localPlayerRef.current.segments[0] };
-      head.x += Math.cos(localPlayerRef.current.currentAngle) * moveDist;
-      head.y += Math.sin(localPlayerRef.current.currentAngle) * moveDist;
+      head.x += Math.cos(localPlayerRef.current.currentAngle) * speed * delta;
+      head.y += Math.sin(localPlayerRef.current.currentAngle) * speed * delta;
 
-      // Boundary check
       const boundary = WORLD_SIZE / 2;
       if (head.x < -boundary) head.x = -boundary;
       if (head.x > boundary) head.x = boundary;
       if (head.y < -boundary) head.y = -boundary;
       if (head.y > boundary) head.y = boundary;
 
-      // Update head position
-      localPlayerRef.current.segments[0] = head;
-
-      // Add segments based on distance
-      const spacing = 0.4; // Slightly less than SEGMENT_SPACING for smoothness
-      if (localPlayerRef.current.distanceAccumulator >= spacing) {
-        localPlayerRef.current.segments.unshift({ ...head });
-        localPlayerRef.current.distanceAccumulator -= spacing;
-      }
+      localPlayerRef.current.segments.unshift(head);
 
       if (localPlayerRef.current.isBoosting) {
-        localPlayerRef.current.score -= 3 * delta;
+        localPlayerRef.current.score -= 2 * delta;
         if (localPlayerRef.current.score <= 10) {
           localPlayerRef.current.isBoosting = false;
           localPlayerRef.current.score = 10;
         }
       }
 
-      const targetLength = Math.max(INITIAL_LENGTH, Math.floor(localPlayerRef.current.score));
+      const targetLength = Math.floor(localPlayerRef.current.score);
       while (localPlayerRef.current.segments.length > targetLength) {
         localPlayerRef.current.segments.pop();
       }
 
-      // Check orb collisions
       for (const orbId in gs.orbs) {
         if (localCollectedOrbs.has(orbId)) continue;
         const orb = gs.orbs[orbId];
@@ -289,19 +271,17 @@ export function GameScene() {
         if (dx * dx + dy * dy < 4) {
           localPlayerRef.current.score += orb.value;
           localCollectedOrbs.add(orbId);
-          delete gs.orbs[orbId]; // predict locally
+          delete gs.orbs[orbId];
           sendCollectOrb(orbId);
         }
       }
 
-      // Cleanup localCollectedOrbs occasionally
       if (Math.random() < 0.05) {
         for (const id of localCollectedOrbs) {
           if (!gs.orbs[id]) localCollectedOrbs.delete(id);
         }
       }
 
-      // Check player collisions
       let collided = false;
       for (const otherId in gs.players) {
         if (otherId === playerId) continue;
@@ -330,13 +310,11 @@ export function GameScene() {
         return;
       }
 
-      // Overwrite global state for local rendering
       gs.players[playerId].segments = localPlayerRef.current.segments;
       gs.players[playerId].score = localPlayerRef.current.score;
       gs.players[playerId].currentAngle = localPlayerRef.current.currentAngle;
       gs.players[playerId].isBoosting = localPlayerRef.current.isBoosting;
 
-      // Send state to server at 20Hz
       const now = Date.now();
       if (now - localPlayerRef.current.lastSendTime > 50) {
         sendPlayerState({
@@ -350,14 +328,12 @@ export function GameScene() {
       }
 
       const targetZ = Math.min(45, Math.max(20, 20 + localPlayerRef.current.score * 0.2));
-      
-      // Smooth camera follow predicted head
+
       camera.position.x += (head.x - camera.position.x) * 10 * delta;
       camera.position.y += (head.y - camera.position.y) * 10 * delta;
       camera.position.z += (targetZ - camera.position.z) * 4 * delta;
       camera.lookAt(camera.position.x, camera.position.y, 0);
 
-      // Make the directional light follow the camera to keep shadows crisp
       if (lightRef.current) {
         lightRef.current.position.set(camera.position.x + 10, camera.position.y - 10, 30);
         lightTarget.position.set(camera.position.x, camera.position.y, 0);
@@ -372,7 +348,7 @@ export function GameScene() {
   return (
     <>
       <ambientLight intensity={0.4} />
-      
+
       <directionalLight
         ref={lightRef}
         target={lightTarget}
@@ -389,7 +365,6 @@ export function GameScene() {
       />
       <primitive object={lightTarget} />
 
-      {/* Ground plane to receive shadows */}
       <mesh receiveShadow position={[0, 0, -0.2]}>
         <planeGeometry args={[WORLD_SIZE, WORLD_SIZE]} />
         <meshStandardMaterial color="#080012" />

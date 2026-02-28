@@ -19,17 +19,6 @@ export function UI() {
     window.open(window.location.href, '_blank');
   };
 
-  if (!gameState) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center bg-black">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#9945FF', borderTopColor: 'transparent' }} />
-          <p className="text-white font-mono animate-pulse">CONNECTING TO ARENA...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-4">
       {/* Top Bar */}
@@ -47,19 +36,18 @@ export function UI() {
 
         {/* Controls Hint */}
         <div className="absolute left-1/2 -translate-x-1/2 top-0 flex gap-2 opacity-80 pointer-events-none hidden sm:flex">
-          <div className="flex items-center gap-2 text-xs font-mono text-white px-3 py-1.5 rounded-full backdrop-blur-sm" style={{ background: 'rgba(153,69,255,0.1)', borderColor: 'rgba(153,69,255,0.3)', borderWidth: 1 }}>
-            <span className="font-bold px-1.5 py-0.5 rounded text-white" style={{ background: 'rgba(153,69,255,0.3)' }}>A</span>
-            <span className="font-bold px-1.5 py-0.5 rounded text-white" style={{ background: 'rgba(153,69,255,0.3)' }}>D</span>
-            <span className="uppercase tracking-wider text-[10px]" style={{ color: 'rgba(153,69,255,0.7)' }}>Turn</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-white bg-white/5 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
+            <span className="font-bold bg-white/20 px-1.5 py-0.5 rounded text-white">A</span>
+            <span className="font-bold bg-white/20 px-1.5 py-0.5 rounded text-white">D</span>
+            <span className="text-white/70 uppercase tracking-wider text-[10px]">Turn</span>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-white px-3 py-1.5 rounded-full backdrop-blur-sm" style={{ background: 'rgba(20,241,149,0.1)', borderColor: 'rgba(20,241,149,0.3)', borderWidth: 1 }}>
-            <span className="font-bold px-1.5 py-0.5 rounded text-white" style={{ background: 'rgba(20,241,149,0.3)' }}>SPACE</span>
-            <span className="uppercase tracking-wider text-[10px]" style={{ color: 'rgba(20,241,149,0.7)' }}>Boost</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-white bg-white/5 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
+            <span className="font-bold bg-white/20 px-1.5 py-0.5 rounded text-white">SPACE</span>
+            <span className="text-white/70 uppercase tracking-wider text-[10px]">Boost</span>
           </div>
         </div>
 
         <div className="flex items-center gap-3 z-10">
-          {/* Online Player Count */}
           <div className="flex items-center gap-2 px-3 py-2 backdrop-blur-md rounded-full text-sm font-mono" style={{ background: 'rgba(20,241,149,0.1)', border: '1px solid rgba(20,241,149,0.3)' }}>
             <Users size={14} style={{ color: '#14F195' }} />
             <span style={{ color: '#14F195' }}>{playerCount}</span>
@@ -68,8 +56,7 @@ export function UI() {
           <button
             type="button"
             onClick={handleOpenNewTab}
-            className="flex items-center gap-2 px-4 py-2 backdrop-blur-md rounded-full text-white text-sm font-bold transition-colors"
-            style={{ background: 'rgba(153,69,255,0.2)', border: '1px solid rgba(153,69,255,0.4)' }}
+            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white text-sm font-bold transition-colors"
           >
             <ExternalLink size={16} />
             <span>New Tab</span>
@@ -79,7 +66,7 @@ export function UI() {
 
       {/* Leaderboard */}
       {gameState && gameState.leaderboard.length > 0 && (
-        <div className="absolute top-20 right-4 w-64 backdrop-blur-md rounded-2xl p-4 pointer-events-auto" style={{ background: 'rgba(10,0,30,0.6)', border: '1px solid rgba(153,69,255,0.2)' }}>
+        <div className="absolute top-20 right-4 w-64 bg-black/40 backdrop-blur-md rounded-2xl p-4 border border-white/10 pointer-events-auto">
           <div className="flex items-center gap-2 mb-4 font-semibold" style={{ color: '#14F195' }}>
             <Trophy size={18} style={{ color: '#14F195' }} />
             <h2>LEADERBOARD</h2>
@@ -88,7 +75,7 @@ export function UI() {
             {gameState.leaderboard.map((entry, i) => (
               <div key={entry.id} className="flex justify-between items-center text-sm">
                 <div className="flex items-center gap-2 truncate">
-                  <span className="w-4" style={{ color: 'rgba(153,69,255,0.5)' }}>{i + 1}.</span>
+                  <span className="text-white/40 w-4">{i + 1}.</span>
                   <span style={{ color: entry.color }} className="font-medium truncate max-w-[120px]">
                     {entry.name}
                   </span>
@@ -107,10 +94,9 @@ export function UI() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className="absolute inset-0 flex items-center justify-center pointer-events-auto backdrop-blur-sm"
-            style={{ background: 'rgba(0,0,0,0.6)' }}
+            className="absolute inset-0 flex items-center justify-center pointer-events-auto bg-black/60 backdrop-blur-sm"
           >
-            <div className="p-8 rounded-3xl shadow-2xl max-w-md w-full flex flex-col items-center gap-6" style={{ background: 'rgba(10,0,30,0.9)', border: '1px solid rgba(153,69,255,0.3)' }}>
+            <div className="bg-zinc-900/90 p-8 rounded-3xl border border-white/10 shadow-2xl max-w-md w-full flex flex-col items-center gap-6">
               {isDead && (
                 <div className="text-center">
                   <h2 className="text-4xl font-black mb-2" style={{ color: '#fb40ff' }}>YOU DIED</h2>

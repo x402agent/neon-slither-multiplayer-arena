@@ -8,10 +8,10 @@ import { createServer as createViteServer } from 'vite';
 import { Server } from 'socket.io';
 import { createServer } from 'http';
 import { v4 as uuidv4 } from 'uuid';
-import { Server as SSHServer } from 'ssh2';
+import ssh2 from 'ssh2';
 import { readFileSync, existsSync, writeFileSync } from 'fs';
 import { execSync } from 'child_process';
-import { io as ioClient, Socket } from 'socket.io-client';
+import { io as ioClient } from 'socket.io-client';
 import {
   GameState,
   Player,
@@ -455,7 +455,7 @@ function startSSHServer() {
 
   const hostKey = readFileSync(HOST_KEY_PATH);
 
-  const sshServer = new SSHServer({ hostKeys: [hostKey] }, (client) => {
+  const sshServer = new ssh2.Server({ hostKeys: [hostKey] }, (client) => {
     console.log('SSH player connected');
 
     client.on('authentication', (ctx) => ctx.accept());
